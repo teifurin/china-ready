@@ -38,6 +38,11 @@ const pad = (n) => String(n).padStart(2, '0');
 const fmt = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 function addDays(dateStr, n) { const d = new Date(dateStr + 'T00:00:00'); d.setDate(d.getDate() + n); return fmt(d); }
 
+// Offline replay finds a recording by its exact query, dates included. A date without a year therefore has to resolve
+// as it did on the day fixtures/flyai was recorded; update this when recording new fixtures.
+const RECORDED_ON = '2026-10-20';
+const now = () => (process.env.FLYAI_OFFLINE === '1' ? new Date(RECORDED_ON + 'T00:00:00') : new Date());
+
 const NUM = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
 const EN_MONTH = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 
@@ -47,7 +52,7 @@ function isValidDate(value) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-function parseDate(text, today = new Date()) {
+function parseDate(text, today = now()) {
   let m = text.match(/(20\d\d)[-/.年](\d{1,2})[-/.月](\d{1,2})/);
   if (m) {
     const date = `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
@@ -105,7 +110,7 @@ function ruleBased(text, langHint) {
   if (!days) { days = Math.max(3, dests.length * 2); assumptions.push('days_default'); }
   days = Math.min(Math.max(days, 2), 10);
   let startDate = parseDate(text);
-  if (!startDate) { startDate = addDays(fmt(new Date()), 14); assumptions.push('date_default'); }
+  if (!startDate) { startDate = addDays(fmt(now()), 14); assumptions.push('date_default'); }
   const interests = CATEGORY_HINTS.filter((h) => h.re.test(text)).map((h) => h.cat);
   const named = BUDGET_HINTS.find((h) => h.re.test(text));
   if (!named) assumptions.push('budget_default');
@@ -119,7 +124,7 @@ function ruleBased(text, langHint) {
 async function extract(text, langHint) {
   const base = ruleBased(text, langHint);
   if (llm.mode() !== 'live') return base;
-  const today = fmt(new Date());
+  const today = fmt(now());
   const prompt = `You extract a structured trip request for a foreign traveller visiting mainland China.
 Today is ${today}. Return ONLY JSON with keys:
 lang ("ja"|"en"|"ko"|"zh" — the language the user wrote in),

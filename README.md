@@ -25,7 +25,7 @@ npm run offline
 npm test
 ```
 
-`npm run offline` 回放 `fixtures/flyai/` 里录好的飞猪响应，不需要任何 Key。页面参数：`?demo=1|2|3`、`lang=ja|en|ko|zh`、`tab=0-3`。
+`npm run offline` 回放 `fixtures/flyai/` 里录好的飞猪响应，不需要任何 Key；句子里没写年份的日期按录制当天（2026-10-20）推算。页面参数：`?demo=1|2|3`、`lang=ja|en|ko|zh`、`tab=0-3`。
 
 ## 功能
 

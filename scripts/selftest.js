@@ -23,6 +23,7 @@ async function offlinePlan() {
   assert.equal(parseDays('11月7日出発'), null);
   assert.equal(parseDate('2026-02-31'), null);
   assert.equal(parseDate('13月7日'), null);
+  assert.equal(parseDate('11月7日出発', new Date(2026, 11, 24)), '2027-11-07', 'a date that has passed means next year');
   assert.equal(isValidDate('2028-02-29'), true);
   assert.equal(isValidDate('2026-02-29'), false);
   assert.equal(ruleBased('Shanghai 4 days, 0 people').adults, 1);
@@ -32,7 +33,7 @@ async function offlinePlan() {
   assert.equal(intent.origin, '东京');
   assert.deepEqual(intent.destinations, ['上海', '杭州']);
   assert.equal(intent.days, 4);
-  assert.match(intent.startDate, /^\d{4}-11-07$/);
+  assert.equal(intent.startDate, '2026-11-07', 'offline dates must keep matching the recorded fixtures');
   const { buildPlan } = require('../src/planner');
   let invalidQueries = 0;
   await assert.rejects(() => buildPlan({ ...intent, days: 2, destinations: ['上海', '杭州', '北京', '西安'] }, { onProgress: () => { invalidQueries += 1; } }), /at least one trip day/);
